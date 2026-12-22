@@ -1,7 +1,7 @@
 ---
 # Point a domain controller's DNS server at Azure DNS for everything outside
 # the AD zones. Included by windows-adds.yml, windows-adc.yml and
-# windows-rodc.yml after promotion. New on Azure; AWS relied on root hints.
+# windows-rodc.yml after promotion.
 #
 # Why: once windows-domain-join.yml points a member at the DC, the DC is that
 # member's only resolver, so every non-AD name (Chocolatey's feed, Windows
@@ -12,8 +12,8 @@
 # VNet. Forwarders are per-server settings, not replicated, so every DC that
 # runs DNS sets them itself.
 #
-# Set ad_dns_forwarders: [] (group_vars/os_windows.yml or -e) to keep the AWS
-# behaviour of root hints only.
+# Set ad_dns_forwarders: [] (group_vars/os_windows.yml or -e) to use root
+# hints only.
 - name: Set the DNS server forwarders to Azure DNS
   ansible.windows.win_powershell:
     parameters:

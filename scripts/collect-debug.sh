@@ -49,7 +49,7 @@ export ANSIBLE_LOG_PATH="${OUT_DIR}/ansible-collect.log"
 # then on the ubuntu-owned converge cannot write it:
 #   [WARNING]: 'jsonfile' cache, configured path (/var/tmp/ansible_facts) does
 #   not have necessary permissions (rwx), disabling plugin
-# On the AWS node ip-10-188-30-54 that warning appeared 9 times in one converge, and it began
+# On one control node that warning appeared 9 times in one converge, and it began
 # immediately after the first debug bundle was collected. Fact caching was then
 # silently off for every run, so the estate re-gathered facts from scratch each
 # time. Pin this process to the in-memory cache so it touches nothing on disk.
@@ -57,8 +57,8 @@ export ANSIBLE_CACHE_PLUGIN=memory
 [ -r "$ENV_FILE" ] && { set -a; . "$ENV_FILE" 2>/dev/null || true; set +a; }
 # export: runsh() below executes `bash -lc`, and the probes reference these as
 # \${...} so they expand in that CHILD shell, where a non-exported variable
-# does not exist. (On AWS the header printed the region while the probe on the
-# same page said it was unset, because of exactly this.)
+# does not exist. (Without the export, the header printed a value while the probe on
+# the same page said it was unset.)
 export ANSIBLE_KEYVAULT_NAME="${ANSIBLE_KEYVAULT_NAME:-}"
 export ANSIBLE_SECRET_NAME="${ANSIBLE_SECRET_NAME:-}"
 export AZURE_CLIENT_ID="${AZURE_CLIENT_ID:-}"

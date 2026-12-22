@@ -3,7 +3,7 @@
 #
 # Use this when WinRM auth fails with "ntlm: the specified credentials were
 # rejected by the server" because the account password on the VM has DRIFTED from
-# the secret. On Azure that is rarer than on AWS: changing windows_admin_password
+# the secret. That is rare: changing windows_admin_password
 # in Terraform rebuilds the Windows VMs (admin_password is ForceNew), so the VM
 # and the secret normally move together. Drift now means the password was
 # changed on the VM itself (by hand, or by a domain policy after promotion).

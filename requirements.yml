@@ -14,7 +14,7 @@
 #   /usr/lib/python3/dist-packages/ansible_collections
 # and ships versions NEWER than several caps here — observed on a live node:
 # community.mysql 5.0.2 (since replaced by ansible.mysql), community.general
-# 13.4.0 (cap <12) on the AWS node; the same PPA bundle also carries
+# 13.4.0 (cap <12); the same PPA bundle also carries
 # azure.azcollection 3.x. ansible.cfg sets
 #   collections_path = collections
 # so at RUNTIME /opt/control-repo/collections is searched first and the pinned
@@ -37,11 +37,11 @@
 # and check which directory heading the version is printed under (the repo
 # tree, /opt/control-repo/collections, is listed first and wins).
 collections:
-  # azure_rm inventory. Replaces amazon.aws. Secrets are read by the repo's own
+  # azure_rm inventory. Secrets are read by the repo's own
   # lookup_plugins/zms_keyvault_secret.py, which falls back to this collection's
   # azure_keyvault_secret only off Azure (workstation, az login).
   #
-  # Unlike amazon.aws it needs a large Python SDK set (its requirements.txt) in
+  # It needs a large Python SDK set (its requirements.txt) in
   # the interpreter that runs ansible-playbook. The PPA bundle usually already
   # ships a satisfying version, so galaxy skips it and the copy that loads is the
   # one in /usr/lib/python3/dist-packages — which is why scripts/reconverge.sh

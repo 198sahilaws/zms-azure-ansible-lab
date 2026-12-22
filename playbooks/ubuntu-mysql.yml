@@ -5,7 +5,7 @@
 #   ansible-playbook playbooks/ubuntu-mysql.yml -e target=role_db
 #
 # By default this installs MySQL and ensures the service is running/enabled.
-# To also set the root password, pass it in (ideally from Secrets Manager):
+# To also set the root password, pass it in (ideally from the Key Vault secret):
 #   -e mysql_root_password="$(...)"
 # or uncomment the lookup below. On a fresh Ubuntu install the root account uses
 # the auth_socket plugin (password is ignored), so the root-password step below

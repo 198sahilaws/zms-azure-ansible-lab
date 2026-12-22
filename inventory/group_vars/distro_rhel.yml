@@ -8,8 +8,8 @@
 # same pattern as distro_ubuntu / distro_sles, with no reliance on
 # ansible_group_priority.
 #
-# 'ec2-user' is kept from AWS so nothing else changes, but on Azure it is not an
-# image default: Terraform creates it (compute-linux var.admin_usernames["rhel"]).
+# 'ec2-user' is not an image default on Azure: Terraform creates it
+# (compute-linux var.admin_usernames["rhel"]).
 # Change both together or SSH fails with publickey.
 ansible_user: ec2-user
 
@@ -49,4 +49,4 @@ linux_baseline_package: curl
 # The baseline role, the fileshare playbook and the client playbook handle these
 # hosts through their os_family == "RedHat" branches, including the
 # `allowerasing: true` that works around the curl / curl-minimal conflict on
-# RHEL 9+. (On AWS those branches also served Amazon Linux, now removed.)
+# RHEL 9+.

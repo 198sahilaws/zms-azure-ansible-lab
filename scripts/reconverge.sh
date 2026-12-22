@@ -58,8 +58,8 @@ cd "${REPO_DIR}"
 #   M scripts/reconverge.sh
 # which looks like someone edited the node by hand. It is only the exec bit.
 #
-# It is not cosmetic, and it has already cost a full estate outage. On the AWS
-# control node ip-10-188-30-54 (2026-09-14) origin moved 068e812..87cebeb, that commit touched
+# It is not cosmetic, and it has already cost a full estate outage. On one
+# control node (2026-09-14) origin moved 068e812..87cebeb, that commit touched
 # scripts/collect-debug.sh, and the pull refused:
 #   error: Your local changes to the following files would be overwritten by merge:
 #           scripts/collect-debug.sh

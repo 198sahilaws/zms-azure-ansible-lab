@@ -1,12 +1,12 @@
 # ZMS Azure Lab: Ansible
 
-Azure port of `ZMS-AWS-Ansible-2`. Terraform (the `Azure-Infrastructure-Code` repo) builds the network, identities, Key Vault and VMs and stops at the guest boundary. This repo configures everything inside the guests: baseline packages, web servers, databases, an Active Directory forest, and the multi-tier Service Desk demo application.
+Configuration for the ZMS Azure lab. Terraform (the `Azure-Infrastructure-Code` repo) builds the network, identities, Key Vault and VMs and stops at the guest boundary. This repo configures everything inside the guests: baseline packages, web servers, databases, an Active Directory forest, and the multi-tier Service Desk demo application.
 
 It runs from the Ansible control node inside the VNet, in **push mode**, on two systemd timers. The control node pulls this repo; it pushes configuration out over SSH (Linux) and WinRM over HTTPS (Windows).
 
 ## Status
 
-Written 2026-10-16. Statically checked: every playbook passes `--syntax-check` under ansible-core 2.21, `ansible-lint` reports nothing new against the AWS baseline, the inventory file renders the expected groups from fake VM data, and the Key Vault lookups and the multi-service deployment loop were exercised against mocks. **Since run live against `examples/web-app`** (debug bundle of 2026-10-29): the inventory resolves every host into the right groups, the full converge succeeds, the Service Desk is healthy on every tier, and later re-converges report no changes. The other estates have not yet been converged live.
+Written 2026-10-16. Statically checked: every playbook passes `--syntax-check` under ansible-core 2.21, `ansible-lint` reports no new findings, the inventory file renders the expected groups from fake VM data, and the Key Vault lookups and the multi-service deployment loop were exercised against mocks. **Since run live against `examples/web-app`** (debug bundle of 2026-10-29): the inventory resolves every host into the right groups, the full converge succeeds, the Service Desk is healthy on every tier, and later re-converges report no changes. The other estates have not yet been converged live.
 
 ## How it joins the Terraform
 
@@ -16,7 +16,7 @@ Neither repo references the other by resource ID. They meet at three contracts, 
 | --- | --- | --- |
 | **Tags → groups** | VM tags `ManagedBy=Terraform`, `Environment`, `OS`, `Distro`, `OSVersion` (RHEL/SLES only), `Role`, `AppEnv` (ring fence only) | `inventory/azure_rm.yml` → `os_*`, `distro_*`, `osver_*`, `role_*`, `env_*`, `appenv_*` |
 | **Login users** | `admin_username` per distro: `ubuntu`, `ec2-user` (RHEL), `ec2-user` (SLES); control node `ubuntu`; Windows `zmsadmin` | `group_vars/distro_*.yml` `ansible_user`; Windows user from the secret |
-| **Secret** | One Key Vault per estate, one JSON secret with **8 keys** (the 9 AWS keys minus `samba_password`); control identity has *Key Vault Secrets User* | `zms_keyvault_secret` lookups (repo `lookup_plugins/`), one field at a time, one shared managed-identity token |
+| **Secret** | One Key Vault per estate, one JSON secret with **8 keys**; control identity has *Key Vault Secrets User* | `zms_keyvault_secret` lookups (repo `lookup_plugins/`), one field at a time, one shared managed-identity token |
 | **`/etc/ansible/estate.env`** | `AZURE_LOCATION`, `AZURE_SUBSCRIPTION_ID`, `AZURE_CLIENT_ID`, `ANSIBLE_AZURE_AUTH_SOURCE=msi`, `ANSIBLE_RESOURCE_GROUP`, `ANSIBLE_KEYVAULT_NAME`, `ANSIBLE_SECRET_NAME`, `ANSIBLE_ESTATE`, `CONTROL_REPO_DIR` | `group_vars/all.yml`, `scripts/*.sh`, the inventory plugin |
 
 Tag values are case-sensitive and used verbatim: `Role=Middleware` produces `role_Middleware` and matches no playbook.
@@ -29,7 +29,7 @@ site.yml                 pre-flight asserts, then the Linux and Windows baseline
 orchestrate.yml          every convergence playbook, in dependency order (manual runs)
 bootstrap.yml            control-node self-converge: writes the SSH key from Key Vault
 local.yml                ansible-pull shim -> bootstrap.yml
-inventory/azure_rm.yml   azure_rm dynamic inventory (replaces aws_ec2.yml)
+inventory/azure_rm.yml   azure_rm dynamic inventory
 inventory/group_vars/    all, os_linux, os_windows, distro_{ubuntu,rhel,sles}, osver_8, osver_15
 playbooks/               23 playbooks, plus tasks/azure-dns-forwarder.yml
 roles/                   baseline, pymysql_client, servicedesk_{app,db,client}
@@ -38,24 +38,21 @@ scripts/                 converge.sh, reconverge.sh, notify-result.sh, collect-d
 systemd/                 ansible-bootstrap and ansible-estate services and timers, estate.env.example
 ```
 
-## What changed from AWS
+## Design notes
 
-Everything above the inventory and the secret lookup is the AWS code, with the 2026-10-15 fix-pass behaviour applied where the as-built document records it. The changes:
+| Area | Implementation |
+| --- | --- |
+| Inventory | `azure.azcollection.azure_rm`, scoped to the estate's **resource group**, filtered by the `ManagedBy` and `Environment` tags. Hostname is the primary private IP |
+| Secret lookup | `zms_keyvault_secret` (repo `lookup_plugins/`) with the control node's managed identity: one token shared by all workers and retries on HTTP 429, because the collection's `azure_keyvault_secret` requested a token per call and hit Azure's 5-concurrent limit. One field per lookup; no global credentials variable |
+| Windows secret keys | `default('', true)` like every other key, so an empty secret makes the hosts unreachable instead of failing hard |
+| Removed | The ZMS microservices app, Linux file share and Windows IIS (`zms-app-*.yml`, `linux-fileshare.yml`, `windows-iis.yml`) were removed 2026-11-03 with `deployments/custom`, the only Terraform layout that built hosts for them; so were the `zms_app_db_password` and `samba_password` secret keys |
+| Alerts | None, by design. Results go to `/var/log/ansible/converge-status.log` and `converge-failures.log` only |
+| Control-node Python | `reconverge.sh` installs azure.azcollection's requirements when an import check fails, and `pywinrm` ≥ 0.5 with pyspnego-based NTLM from pip (Ubuntu's `python3-winrm` fails on OpenSSL 3: no MD4) |
+| Domain controllers | Forward to Azure DNS `168.63.129.16` (`ad_dns_forwarders`); an empty list means root hints only |
+| Manual runs | `sudo scripts/estate-shell.sh` |
+| Debug bundle | Azure IMDS, managed-identity token status, Key Vault secret metadata |
 
-| Area | AWS | Azure |
-| --- | --- | --- |
-| Inventory | `amazon.aws.aws_ec2`, filtered by `tag:ManagedBy` and `tag:Environment` | `azure.azcollection.azure_rm`, scoped to the estate's **resource group**, plus the same two tag filters. Hostname is still the primary private IP |
-| Secret lookup | `amazon.aws.aws_secret` | `zms_keyvault_secret` (repo `lookup_plugins/`) with the control node's managed identity: one token shared by all workers and retries on HTTP 429, because the collection's `azure_keyvault_secret` requested a token per call and hit Azure's 5-concurrent limit. Still one field per lookup; no global credentials variable |
-| Windows secret keys | No `default('', true)` (hard failure on an empty secret) | Same default as every other key |
-| Amazon Linux | `distro_amazon`, three playbooks | Removed, no replacement (decision 1). `amazonlinux-{httpd,mysql,setup}.yml` and `distro_amazon.yml` are gone |
-| ZMS microservices app, Linux file share, Windows IIS | `zms-app-*.yml`, `linux-fileshare.yml`, `windows-iis.yml` | Removed 2026-11-03 with `deployments/custom`, the only Terraform layout that built hosts for them; so are the `zms_app_db_password` and `samba_password` secret keys |
-| Alerts | SNS topic ARN, never written by cloud-init, so off | None, by design. Results go to `/var/log/ansible/converge-status.log` and `converge-failures.log` only |
-| Control-node Python | `python3-boto3` from cloud-init | `reconverge.sh` installs azure.azcollection's requirements when an import check fails, and `pywinrm` ≥ 0.5 with pyspnego-based NTLM from pip (Ubuntu's `python3-winrm` fails on OpenSSL 3: no MD4) |
-| Domain controllers | Root hints | Also forward to Azure DNS `168.63.129.16` (`ad_dns_forwarders`) |
-| Manual runs | Source `estate.env` by hand | `sudo scripts/estate-shell.sh` |
-| Debug bundle | IMDSv2, IAM role, Secrets Manager | Azure IMDS, managed-identity token status, Key Vault secret metadata |
-
-### Fixes found while porting
+### Fixes
 
 - **Service Desk web tier.** `servicedesk-web.yml` failed every converge on an estate that has an Ubuntu web host but no middleware tier. It now skips when the estate has no `role_middleware` group at all. `servicedesk-client.yml` now has the same guard.
 
@@ -106,7 +103,7 @@ When something fails: `sudo scripts/collect-debug.sh` writes a redacted bundle u
 
 ## Things to know
 
-- **The resource group is the estate boundary.** The plugin reads it from `ANSIBLE_AZURE_VM_RESOURCE_GROUPS`, which the scripts copy from `ANSIBLE_RESOURCE_GROUP`. A run with neither set falls back to the whole subscription, which the control identity cannot list. It fails closed, unlike the AWS `*` fallback.
+- **The resource group is the estate boundary.** The plugin reads it from `ANSIBLE_AZURE_VM_RESOURCE_GROUPS`, which the scripts copy from `ANSIBLE_RESOURCE_GROUP`. A run with neither set falls back to the whole subscription, which the control identity cannot list. It fails closed.
 - **`fail_on_template_errors: false` in the inventory is load-bearing.** The plugin defaults to strict mode, where a VM without one tag loses all the groups after it. The fake-data render caught this.
 - **The control node converges itself.** It is tagged `OS=linux`, so `site.yml` applies the Linux baseline to it. It has no `Distro` tag and connects to itself as `ubuntu`. Its role group is `role_ansible_control`: the plugin turns the hyphen into an underscore.
 - **WinRM certificate validation stays off.** The listener is self-signed and Ansible connects by IP (work-breakdown correction 7).

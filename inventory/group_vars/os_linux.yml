@@ -8,8 +8,8 @@ ansible_become_method: sudo
 # (ubuntu), distro_rhel.yml and distro_sles.yml (ec2-user). It is deliberately
 # NOT set here: defining ansible_user in os_linux too would create a same-level
 # group-var conflict that ansible_group_priority does not reliably resolve on
-# ansible-core 2.21 (on AWS os_linux won and every Linux host connected as
-# 'ubuntu', so the ec2-user hosts failed with publickey). With ansible_user
+# ansible-core 2.21 (when os_linux wins, every Linux host connects as
+# 'ubuntu' and the ec2-user hosts fail with publickey). With ansible_user
 # defined ONLY in the distro groups, the correct user always wins.
 #
 # On Azure the login user is whatever Terraform created: there is no image

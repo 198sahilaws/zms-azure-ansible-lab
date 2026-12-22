@@ -7,7 +7,7 @@ ansible_winrm_transport: ntlm     # 'kerberos' once domain-joined; not used in t
 # The listener uses a self-signed certificate and Ansible connects by private
 # IP, so validation must stay 'ignore'. A Key Vault certificate would not fix
 # that on its own: validating needs IP SANs and the issuing chain trusted on the
-# control node. Kept as on AWS (work-breakdown correction 7).
+# control node (work-breakdown correction 7).
 ansible_winrm_server_cert_validation: ignore
 ansible_winrm_message_encryption: auto           # encrypt payload over NTLM/HTTP
 
@@ -26,7 +26,6 @@ ansible_become: false
 # `| default('', true)` like every other key, so an unpopulated secret degrades
 # the same way everywhere: the hosts come back unreachable (Windows plays carry
 # ignore_unreachable) instead of the whole play aborting on an undefined field.
-# On AWS these two were the only keys without it.
 ansible_user: >-
   {{ (lookup('zms_keyvault_secret', ansible_secret_name,
       vault_url=azure_keyvault_url, client_id=azure_client_id)
@@ -38,7 +37,7 @@ ansible_password: >-
 
 # DNS forwarders that every domain controller sets after promotion
 # (playbooks/tasks/azure-dns-forwarder.yml). 168.63.129.16 is the Azure
-# platform resolver. Empty list = root hints only, as on AWS.
+# platform resolver. Empty list = root hints only.
 ad_dns_forwarders:
   - 168.63.129.16
 

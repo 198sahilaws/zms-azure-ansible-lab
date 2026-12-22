@@ -13,8 +13,7 @@
 #     reboot, so it is deliberately EXCLUDED and run manually in a maintenance
 #     window:
 #         ansible-playbook playbooks/ubuntu-setup.yml
-#     (amazonlinux-setup.yml went with Amazon Linux; RHEL and SLES have no
-#     setup playbook, as on AWS.)
+#     (RHEL and SLES have no setup playbook.)
 #     (Previously they ran here, ahead of the service playbooks; they are slow and
 #     reboot hosts, so a failure or timeout meant web/db never got installed.)
 #

@@ -7,7 +7,7 @@
 # same pattern as distro_ubuntu / distro_rhel, with no reliance on
 # ansible_group_priority.
 #
-# 'ec2-user' is kept from AWS, but on Azure no account is baked into the image:
+# 'ec2-user' is not baked into the image on Azure:
 # Terraform creates it (compute-linux var.admin_usernames["sles"]). Change both
 # together or SSH fails with publickey.
 ansible_user: ec2-user
