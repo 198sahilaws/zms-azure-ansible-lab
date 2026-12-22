@@ -15,7 +15,7 @@
 #
 # Re-run Terraform, get new IPs, converge again — the map still holds.
 #
-# TOPOLOGY (deployments/web-app builds exactly this on Ubuntu; web-app-adds
+# TOPOLOGY (examples/web-app builds exactly this on Ubuntu; web-app-adds
 # and the ring-fenced rings build it on whatever distro each tier runs)
 #
 #   host                                role        what runs there
@@ -57,7 +57,7 @@
 # ansible_facts['os_family'] (apt / dnf / zypper, MySQL or MariaDB config
 # directory and socket, firewalld), so the app runs on Ubuntu, RHEL and SLES.
 # Pinning these to distro_ubuntu meant a tier built on RHEL or SLES
-# (deployments/web-app-adds linux_distro / tier_os, the ring-fenced tier_os)
+# (examples/web-app-adds linux_distro / tier_os, the ring-fenced tier_os)
 # was silently left out and the whole app failed to wire up. os_linux keeps the
 # Windows hosts of an estate out, which is all the distro group has to do.
 # An estate with no role_middleware host does not run the service desk, and
@@ -66,7 +66,7 @@ sd_app_group: role_web
 sd_app_distro_group: os_linux
 
 # role_middleware comes from the VM tag Role=middleware, which Terraform sets
-# from linux_hosts in deployments/web-app. The tag value is lowercase
+# from linux_hosts in examples/web-app. The tag value is lowercase
 # and the group name is derived verbatim, so Role=Middleware would produce
 # role_Middleware and match nothing — see the tag/inventory contract in
 # inventory/azure_rm.yml.
@@ -82,7 +82,7 @@ sd_client_distro_group: os_linux
 # --- Staying inside one ring ---------------------------------------------------
 #
 # THE PROBLEM. Every peer lookup above ends in `| first`. With one copy of the
-# app that is unambiguous. deployments/multi-environment-ring-fencing builds two
+# app that is unambiguous. examples/multi-environment-ring-fencing builds two
 # or three copies — prod, uat and dev each have their own web, middleware, db and
 # client — so `role_middleware | first` returns whichever host happens to sort
 # first across ALL rings, and PROD's web tier would be pointed at DEV's

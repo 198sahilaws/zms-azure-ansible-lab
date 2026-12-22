@@ -74,7 +74,7 @@ blocked by the policy, not by a closed port.
 
 ## 2. Before you start
 
-- **The lab is deployed** with `deployments/web-app-adds`, and you have the files Terraform wrote
+- **The lab is deployed** with `examples/web-app-adds`, and you have the files Terraform wrote
   there: the SSH key (`.pem`) and `connection-details.txt`.
 - **Wait 30-45 minutes after `terraform apply`.** The control node builds the Service Desk app and
   the AD forest (dc, then rodc) in that time. Section 4 shows how to check it has finished.

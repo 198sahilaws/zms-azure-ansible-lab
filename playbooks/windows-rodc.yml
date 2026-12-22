@@ -21,7 +21,7 @@
     # not exist or could not be contacted": AD domain join resolves the domain via
     # SRV records (_ldap._tcp.dc._msdcs.<domain>) that ONLY the domain
     # controller's own DNS serves. Azure-provided DNS (168.63.129.16) does not
-    # have them, and deployments/adds builds no Azure Private DNS zone at all
+    # have them, and examples/adds builds no Azure Private DNS zone at all
     # (one named alcor.co.in would shadow the DCs).
     # Override with -e domain_dns_server=<ip> if the DC is outside this inventory.
     domain_dns_server: "{{ (groups['role_dc'] | default([]) | first) | default('', true) }}"

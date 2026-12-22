@@ -65,7 +65,7 @@
         fail_msg: >-
           No host in {{ sd_middleware_group }} & {{ sd_middleware_distro_group }}
           {{ ('within ' ~ sd_ring_group) if sd_ring_group | length > 0 else '' }}.
-          deployments/web-app must include a host with role "middleware" in
+          examples/web-app must include a host with role "middleware" in
           linux_hosts, and the VM tag is case-sensitive: Role=middleware gives
           role_middleware, Role=Middleware gives role_Middleware and matches
           nothing.

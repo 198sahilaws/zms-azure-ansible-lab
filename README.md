@@ -6,7 +6,7 @@ It runs from the Ansible control node inside the VNet, in **push mode**, on two 
 
 ## Status
 
-Written 2026-10-16. Statically checked: every playbook passes `--syntax-check` under ansible-core 2.21, `ansible-lint` reports nothing new against the AWS baseline, the inventory file renders the expected groups from fake VM data, and the Key Vault lookups and the multi-service deployment loop were exercised against mocks. **Since run live against `deployments/web-app`** (debug bundle of 2026-10-29): the inventory resolves every host into the right groups, the full converge succeeds, the Service Desk is healthy on every tier, and later re-converges report no changes. The other estates have not yet been converged live.
+Written 2026-10-16. Statically checked: every playbook passes `--syntax-check` under ansible-core 2.21, `ansible-lint` reports nothing new against the AWS baseline, the inventory file renders the expected groups from fake VM data, and the Key Vault lookups and the multi-service deployment loop were exercised against mocks. **Since run live against `examples/web-app`** (debug bundle of 2026-10-29): the inventory resolves every host into the right groups, the full converge succeeds, the Service Desk is healthy on every tier, and later re-converges report no changes. The other estates have not yet been converged live.
 
 ## How it joins the Terraform
 
@@ -59,7 +59,7 @@ Everything above the inventory and the secret lookup is the AWS code, with the 2
 
 - **Service Desk web tier.** `servicedesk-web.yml` failed every converge on an estate that has an Ubuntu web host but no middleware tier. It now skips when the estate has no `role_middleware` group at all. `servicedesk-client.yml` now has the same guard.
 
-### Choosing the distro and the AD domain (deployments/web-app-adds)
+### Choosing the distro and the AD domain (examples/web-app-adds)
 
 - **Service Desk on any distro.** `vars/servicedesk.yml` places each tier on `role_<tier>` & `os_linux` instead of `distro_ubuntu`. The roles already handled Ubuntu, RHEL and SLES (apt/dnf/zypper, MySQL or MariaDB, firewalld), but the Ubuntu pin silently left RHEL or SLES tiers out. The database follows the db host: MySQL on Ubuntu, MariaDB on RHEL and SLES.
 - **AD domain from Terraform.** `ad_domain_name` / `ad_domain_netbios` live in `group_vars/os_windows.yml` and read the `ADDomain` / `ADNetBIOS` VM tags, which `adds` and `web-app-adds` both set; without them they fall back to `alcor.co.in` / `ALCOR`. The four AD plays no longer pin the name as play vars, which outranked the inventory.

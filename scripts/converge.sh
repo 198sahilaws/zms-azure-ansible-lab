@@ -100,7 +100,7 @@ fi
 # always tolerated; two or more still stop the play. Ten or more hosts at 50%
 # get exactly the 20% asked for here.
 # The Windows baseline play still uses the raw values, so the five-host
-# Windows pool in deployments/adds still aborts on a single failure; that is
+# Windows pool in examples/adds still aborts on a single failure; that is
 # accepted, because the Windows chain is the AD chain.
 ROLLING_BATCH="${ROLLING_BATCH:-50%}"
 MAX_FAIL_PCT="${MAX_FAIL_PCT:-20}"

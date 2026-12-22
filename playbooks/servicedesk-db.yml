@@ -61,8 +61,8 @@
         fail_msg: >-
           Neither servicedesk_db_password nor mysql_root_password is set in the
           consolidated secret. Set servicedesk_db_password (and
-          mysql_root_password) in secrets.auto.tfvars (deployments/web-app or
-          deployments/multi-environment-ring-fencing) and re-apply, then
+          mysql_root_password) in secrets.auto.tfvars (examples/web-app or
+          examples/multi-environment-ring-fencing) and re-apply, then
           converge again.
       no_log: true
 

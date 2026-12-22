@@ -44,8 +44,8 @@ ad_dns_forwarders:
 
 # The AD forest the windows-adds, -adc, -rodc and -domain-join plays build or
 # join. Terraform publishes it as the VM tags ADDomain / ADNetBIOS where the
-# deployment lets you choose the domain (deployments/adds, default
-# safemarch.local, and deployments/web-app-adds, from their ad_domain_name
+# deployment lets you choose the domain (examples/adds, default
+# safemarch.local, and examples/web-app-adds, from their ad_domain_name
 # variable). Every Windows estate now sets them; without the tags (a VM built
 # outside these deployments) the plays fall back to the lab's original forest,
 # alcor.co.in / ALCOR.

@@ -122,7 +122,7 @@ keyed_groups:
   # A second environment axis. `Environment` is the ESTATE's identity (every
   # host this control node can see shares one value, so env_* is a group of
   # everything). `AppEnv` is the ring WITHIN an estate, set only by
-  # deployments/multi-environment-ring-fencing. Hosts without it join no
+  # examples/multi-environment-ring-fencing. Hosts without it join no
   # appenv_* group, so this entry is inert in the other deployments.
   #     --limit 'role_web:&appenv_prod'     one ring's web tier
   #     --limit 'appenv_dev'                one whole ring
